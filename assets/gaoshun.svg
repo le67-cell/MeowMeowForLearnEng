@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="35%" r="70%">
+      <stop offset="0%" stop-color="#2e5668"/>
+      <stop offset="100%" stop-color="#102129"/>
+    </radialGradient>
+    <linearGradient id="robe" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#264e5c"/>
+      <stop offset="100%" stop-color="#142d36"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#c89a3d"/>
+      <stop offset="50%" stop-color="#f2d283"/>
+      <stop offset="100%" stop-color="#b8892c"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="320" fill="url(#bg)"/>
+  <circle cx="260" cy="60" r="34" fill="#f7dba0" opacity="0.16"/>
+  <!-- 傳統官袍肩膀 -->
+  <path d="M45 320 C52 238, 100 214, 160 214 C220 214, 268 238, 275 320 Z" fill="url(#robe)" stroke="#d5ab55" stroke-width="2.5"/>
+  <!-- 交領金邊 -->
+  <path d="M122 214 L160 278 L198 214" fill="none" stroke="url(#gold)" stroke-width="8" stroke-linecap="round"/>
+  <path d="M134 214 L160 258 L186 214" fill="#e8e2d5"/>
+  <!-- 頸部與臉龐 -->
+  <rect x="143" y="182" width="34" height="36" rx="10" fill="#ecc39f"/>
+  <path d="M114 116 C114 78, 206 78, 206 116 L204 156 C202 184, 178 198, 160 198 C142 198, 118 184, 116 156 Z" fill="#f3cca8"/>
+  <!-- 髮髻與官冠 -->
+  <rect x="142" y="42" width="36" height="28" rx="8" fill="#1c242b" stroke="url(#gold)" stroke-width="2.5"/>
+  <line x1="130" y1="56" x2="190" y2="56" stroke="url(#gold)" stroke-width="4" stroke-linecap="round"/>
+  <path d="M110 124 C108 82, 132 64, 160 64 C188 64, 212 82, 210 124 C202 98, 184 90, 160 90 C136 90, 118 98, 110 124 Z" fill="#1c242b"/>
+  <!-- 沉穩眉眼 -->
+  <path d="M128 124 Q141 119 151 123" fill="none" stroke="#1c242b" stroke-width="3.2" stroke-linecap="round"/>
+  <path d="M169 123 Q179 119 192 124" fill="none" stroke="#1c242b" stroke-width="3.2" stroke-linecap="round"/>
+  <ellipse cx="140" cy="136" rx="6.5" ry="5" fill="#222c33"/>
+  <ellipse cx="180" cy="136" rx="6.5" ry="5" fill="#222c33"/>
+  <circle cx="138" cy="134" r="1.8" fill="#fff"/>
+  <circle cx="178" cy="134" r="1.8" fill="#fff"/>
+  <!-- 鼻與溫和微笑 -->
+  <path d="M160 142 L158 156 L163 157" fill="none" stroke="#c79874" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M148 171 Q160 177 172 171" fill="none" stroke="#9e6d52" stroke-width="2.6" stroke-linecap="round"/>
+  <!-- 手持竹簡卷宗 -->
+  <rect x="196" y="236" width="54" height="68" rx="6" fill="#d9b777" stroke="#8c6428" stroke-width="2.5" transform="rotate(-8 220 270)"/>
+  <line x1="208" y1="248" x2="238" y2="244" stroke="#6b4a1b" stroke-width="2.2"/>
+  <line x1="210" y1="260" x2="240" y2="256" stroke="#6b4a1b" stroke-width="2.2"/>
+  <line x1="212" y1="272" x2="236" y2="269" stroke="#6b4a1b" stroke-width="2.2"/>
+</svg>

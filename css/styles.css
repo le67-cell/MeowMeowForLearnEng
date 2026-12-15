@@ -1,0 +1,1444 @@
+/* ============================================================================
+   藥師少女的英語獨語：後宮百草破案錄 — 東方宮廷古風響應式介面樣式
+   ============================================================================ */
+
+:root {
+  --bg-deep: #0d1c19;
+  --bg-panel: rgba(19, 39, 34, 0.9);
+  --bg-card: rgba(25, 50, 44, 0.92);
+  --bg-card-hover: rgba(33, 66, 58, 0.96);
+  --parchment: #fbf4e4;
+  --parchment-dark: #efe1c2;
+  --parchment-ink: #2c2015;
+
+  --jade: #38b28b;
+  --jade-dark: #1f7a5c;
+  --jade-glow: rgba(56, 178, 139, 0.32);
+  --plum: #c94a6a;
+  --plum-dark: #8e2943;
+  --gold: #e5b95c;
+  --gold-light: #fae09e;
+  --gold-border: rgba(229, 185, 92, 0.42);
+  --violet: #8c74f7;
+
+  --text-main: #f4efe4;
+  --text-muted: #b7c9c1;
+  --success: #3ecf8e;
+  --danger: #ef6461;
+
+  --radius-lg: 18px;
+  --radius-md: 12px;
+  --radius-sm: 8px;
+  --shadow-palace: 0 12px 34px rgba(0, 0, 0, 0.45);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  min-height: 100%;
+  background-color: var(--bg-deep);
+  color: var(--text-main);
+  font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
+  line-height: 1.6;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 背景插畫與暖燈暗角 */
+.palace-backdrop {
+  position: fixed;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 50% 18%, rgba(229, 185, 92, 0.14), transparent 55%),
+    linear-gradient(180deg, rgba(11, 24, 21, 0.76) 0%, rgba(11, 24, 21, 0.9) 65%, rgba(9, 19, 17, 0.97) 100%),
+    url("../assets/workshop_bg.jpg");
+  background-size: cover;
+  background-position: center;
+  z-index: -2;
+}
+
+#petal-canvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.serif-title {
+  font-family: "Songti TC", "Noto Serif TC", "PMingLiU", Georgia, serif;
+  letter-spacing: 0.04em;
+}
+
+.en-text {
+  font-family: "Nunito", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+  letter-spacing: 0.01em;
+}
+
+/* 頂部宮廷狀態列 */
+.top-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(13, 28, 25, 0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--gold-border);
+  padding: 10px 18px;
+}
+
+.header-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.brand-group {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  cursor: pointer;
+}
+
+.brand-seal {
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, var(--plum), var(--plum-dark));
+  border: 1.5px solid var(--gold);
+  display: grid;
+  place-items: center;
+  font-family: "Songti TC", "Noto Serif TC", serif;
+  font-weight: 700;
+  font-size: 1.15rem;
+  color: #fff6e5;
+  box-shadow: 0 4px 12px rgba(201, 74, 106, 0.4);
+  flex-shrink: 0;
+}
+
+.brand-titles h1 {
+  font-size: 1.15rem;
+  color: var(--gold-light);
+  line-height: 1.25;
+}
+
+.brand-titles p {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.status-pills {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.stat-pill {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(229, 185, 92, 0.32);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 0.84rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-main);
+}
+
+.stat-pill strong {
+  color: var(--gold-light);
+}
+
+.icon-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(229, 185, 92, 0.35);
+  color: var(--gold-light);
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.icon-btn:hover {
+  background: rgba(229, 185, 92, 0.2);
+  transform: translateY(-1px);
+}
+
+/* 主導覽分頁列 */
+.nav-tabs {
+  max-width: 1120px;
+  margin: 14px auto 0;
+  padding: 0 16px;
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.nav-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.nav-tab {
+  flex: 1;
+  min-width: 128px;
+  background: var(--bg-panel);
+  border: 1px solid rgba(229, 185, 92, 0.26);
+  color: var(--text-muted);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.22s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+
+.nav-tab:hover {
+  color: var(--text-main);
+  border-color: var(--gold);
+  background: var(--bg-card-hover);
+}
+
+.nav-tab.active {
+  background: linear-gradient(135deg, rgba(45, 138, 110, 0.9), rgba(24, 90, 70, 0.95));
+  color: #fff;
+  border-color: var(--gold);
+  box-shadow: 0 6px 18px rgba(45, 138, 110, 0.35);
+}
+
+.tab-badge {
+  background: var(--plum);
+  color: #fff;
+  font-size: 0.72rem;
+  padding: 1px 7px;
+  border-radius: 999px;
+}
+
+/* 主內容容器 */
+.main-container {
+  max-width: 1120px;
+  margin: 16px auto 64px;
+  padding: 0 16px;
+}
+
+/* 迎賓英雄看板 */
+.hero-banner {
+  background: linear-gradient(130deg, rgba(23, 52, 44, 0.94) 0%, rgba(44, 24, 38, 0.92) 100%);
+  border: 1.5px solid var(--gold-border);
+  border-radius: var(--radius-lg);
+  padding: 22px 24px;
+  margin-bottom: 20px;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 20px;
+  align-items: center;
+  box-shadow: var(--shadow-palace);
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-banner::after {
+  content: "百草破案";
+  position: absolute;
+  right: 16px;
+  bottom: -14px;
+  font-family: "Songti TC", "Noto Serif TC", serif;
+  font-size: 4.5rem;
+  font-weight: 800;
+  color: rgba(229, 185, 92, 0.06);
+  pointer-events: none;
+}
+
+.hero-avatar-wrap {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  border: 2.5px solid var(--gold);
+  overflow: hidden;
+  background: #1a3830;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.hero-avatar-wrap img,
+.char-portrait img,
+.vn-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.avatar-fallback {
+  font-size: 2.5rem;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(circle, rgba(56, 178, 139, 0.3), rgba(19, 39, 34, 0.95));
+}
+
+.hero-info h2 {
+  font-size: 1.35rem;
+  color: var(--gold-light);
+  margin-bottom: 6px;
+}
+
+.hero-info p {
+  font-size: 0.93rem;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+
+.exp-bar-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.exp-track {
+  flex: 1;
+  min-width: 180px;
+  max-width: 340px;
+  height: 10px;
+  background: rgba(0, 0, 0, 0.45);
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid rgba(229, 185, 92, 0.3);
+}
+
+.exp-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--jade), var(--gold));
+  border-radius: 999px;
+  transition: width 0.45s ease;
+}
+
+.exp-label {
+  font-size: 0.8rem;
+  color: var(--gold-light);
+}
+
+.hero-stats-box {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  min-width: 200px;
+}
+
+.mini-metric {
+  background: rgba(0, 0, 0, 0.28);
+  border: 1px solid rgba(229, 185, 92, 0.22);
+  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  text-align: center;
+}
+
+.mini-metric .num {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--gold-light);
+  display: block;
+}
+
+.mini-metric .lbl {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+/* 六大懸案卷宗卡片網格 */
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.section-heading h3 {
+  font-size: 1.22rem;
+  color: var(--gold-light);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cases-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+}
+
+.case-card {
+  background: var(--bg-card);
+  border: 1px solid var(--gold-border);
+  border-radius: var(--radius-lg);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  transition: all 0.24s ease;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  position: relative;
+  overflow: hidden;
+}
+
+.case-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--gold);
+  background: var(--bg-card-hover);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+}
+
+.case-card.solved {
+  border-color: rgba(62, 207, 142, 0.65);
+}
+
+.case-top-tags {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.chapter-tag {
+  background: linear-gradient(135deg, var(--plum), var(--plum-dark));
+  color: #fff;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.grade-tag {
+  background: rgba(229, 185, 92, 0.16);
+  color: var(--gold-light);
+  border: 1px solid rgba(229, 185, 92, 0.38);
+  font-size: 0.75rem;
+  padding: 2px 9px;
+  border-radius: 999px;
+}
+
+.solved-stamp {
+  color: var(--success);
+  font-weight: 700;
+  font-size: 0.82rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.case-card h4 {
+  font-size: 1.18rem;
+  color: #fff8ea;
+  margin-bottom: 2px;
+}
+
+.case-card .en-sub {
+  font-size: 0.82rem;
+  color: var(--jade);
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.case-card .summary {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.case-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(229, 185, 92, 0.22);
+  gap: 10px;
+}
+
+.reward-preview {
+  font-size: 0.8rem;
+  color: var(--gold-light);
+}
+
+/* 通用按鈕 */
+.btn-primary {
+  background: linear-gradient(135deg, var(--jade), var(--jade-dark));
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: var(--radius-md);
+  padding: 9px 18px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.btn-primary:hover:not(:disabled) {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px var(--jade-glow);
+}
+
+.btn-primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.btn-gold {
+  background: linear-gradient(135deg, #e5b95c, #b98728);
+  color: #231707;
+  border: 1px solid #fae09e;
+  border-radius: var(--radius-md);
+  padding: 9px 18px;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-gold:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.btn-secondary {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-main);
+  border: 1px solid var(--gold-border);
+  border-radius: var(--radius-md);
+  padding: 8px 15px;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-secondary:hover {
+  background: rgba(229, 185, 92, 0.18);
+}
+
+.tts-btn {
+  background: rgba(56, 178, 139, 0.18);
+  border: 1px solid rgba(56, 178, 139, 0.55);
+  color: #8cf0cf;
+  border-radius: 999px;
+  padding: 4px 11px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: all 0.18s ease;
+}
+
+.tts-btn:hover {
+  background: rgba(56, 178, 139, 0.35);
+  color: #fff;
+}
+
+/* ============================================================================
+   辦案舞台 (Stage 1 對話與搜證 / Stage 2 尚藥局煉藥釜 / Stage 3 破案結案)
+   ============================================================================ */
+.case-stage-shell {
+  background: var(--bg-panel);
+  border: 1.5px solid var(--gold-border);
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  box-shadow: var(--shadow-palace);
+}
+
+.stage-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid rgba(229, 185, 92, 0.25);
+  flex-wrap: wrap;
+}
+
+.stage-steps {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.step-dot {
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-muted);
+  border: 1px solid transparent;
+}
+
+.step-dot.active {
+  background: rgba(56, 178, 139, 0.24);
+  color: #fff;
+  border-color: var(--jade);
+  font-weight: 700;
+}
+
+.step-dot.done {
+  color: var(--gold-light);
+  border-color: rgba(229, 185, 92, 0.4);
+}
+
+/* 視覺小說對話框 */
+.vn-dialogue-box {
+  background: linear-gradient(135deg, rgba(16, 33, 29, 0.96), rgba(32, 22, 34, 0.95));
+  border: 1.5px solid var(--gold);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  display: grid;
+  grid-template-columns: 112px 1fr;
+  gap: 18px;
+  align-items: center;
+  margin-bottom: 16px;
+  animation: fadeUp 0.28s ease;
+}
+
+.vn-avatar {
+  width: 112px;
+  height: 112px;
+  border-radius: 16px;
+  border: 2px solid var(--gold);
+  overflow: hidden;
+  background: #18322b;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+
+.vn-speaker-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.vn-speaker-name {
+  background: var(--plum);
+  color: #fff;
+  padding: 3px 12px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+
+.vn-mood {
+  font-size: 0.82rem;
+  color: var(--gold-light);
+  background: rgba(229, 185, 92, 0.14);
+  padding: 2px 10px;
+  border-radius: 999px;
+}
+
+.vn-text {
+  font-size: 1.04rem;
+  color: #fff9ee;
+  line-height: 1.7;
+}
+
+/* 宣紙英文證物卷宗 */
+.parchment-scroll {
+  background: linear-gradient(180deg, var(--parchment) 0%, var(--parchment-dark) 100%);
+  color: var(--parchment-ink);
+  border: 2px solid #c69c4e;
+  border-radius: 14px;
+  padding: 18px 20px;
+  margin-bottom: 20px;
+  box-shadow: inset 0 0 24px rgba(168, 123, 50, 0.18), 0 8px 20px rgba(0, 0, 0, 0.3);
+}
+
+.scroll-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px dashed rgba(110, 77, 27, 0.35);
+  flex-wrap: wrap;
+}
+
+.scroll-header h4 {
+  color: #6b2437;
+  font-size: 1rem;
+}
+
+.scroll-en {
+  font-size: 1.06rem;
+  font-weight: 600;
+  line-height: 1.72;
+  color: #23180d;
+  margin-bottom: 10px;
+}
+
+.scroll-zh {
+  font-size: 0.9rem;
+  color: #5c452c;
+  background: rgba(168, 123, 50, 0.12);
+  padding: 8px 12px;
+  border-radius: 8px;
+  margin-top: 8px;
+}
+
+.keyword-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 10px;
+}
+
+.kw-chip {
+  background: #fff9ee;
+  border: 1px solid #caa45d;
+  color: #4a3319;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.kw-chip:hover {
+  background: #6b2437;
+  color: #fff;
+  border-color: #6b2437;
+}
+
+/* 題目卡片與選項 */
+.question-box {
+  background: rgba(13, 27, 24, 0.86);
+  border: 1px solid rgba(229, 185, 92, 0.35);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  animation: fadeUp 0.25s ease;
+}
+
+.q-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.q-type-badge {
+  background: rgba(140, 116, 247, 0.22);
+  border: 1px solid rgba(140, 116, 247, 0.6);
+  color: #d6cdff;
+  padding: 3px 11px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.q-prompt-en {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 6px;
+  line-height: 1.55;
+}
+
+.q-prompt-zh {
+  font-size: 0.92rem;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+}
+
+.options-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 11px;
+  margin-bottom: 14px;
+}
+
+.option-btn {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1.5px solid rgba(229, 185, 92, 0.28);
+  color: var(--text-main);
+  border-radius: var(--radius-md);
+  padding: 13px 15px;
+  font-size: 0.98rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.option-btn:hover:not(:disabled) {
+  background: rgba(56, 178, 139, 0.18);
+  border-color: var(--jade);
+  transform: translateY(-1px);
+}
+
+.opt-letter {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(229, 185, 92, 0.18);
+  color: var(--gold-light);
+  display: grid;
+  place-items: center;
+  font-size: 0.82rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.option-btn.correct {
+  background: rgba(62, 207, 142, 0.24);
+  border-color: var(--success);
+  color: #fff;
+}
+
+.option-btn.correct .opt-letter {
+  background: var(--success);
+  color: #0b2419;
+}
+
+.option-btn.wrong {
+  background: rgba(239, 100, 97, 0.22);
+  border-color: var(--danger);
+}
+
+.option-btn.wrong .opt-letter {
+  background: var(--danger);
+  color: #fff;
+}
+
+.hint-banner {
+  background: rgba(59, 122, 158, 0.22);
+  border-left: 4px solid #5bb4e5;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  color: #d7effc;
+  margin-bottom: 12px;
+}
+
+.explain-box {
+  background: rgba(45, 138, 110, 0.18);
+  border: 1px solid rgba(62, 207, 142, 0.45);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  margin-top: 12px;
+  animation: fadeUp 0.22s ease;
+}
+
+.explain-box h5 {
+  color: var(--gold-light);
+  font-size: 0.95rem;
+  margin-bottom: 5px;
+}
+
+.explain-box p {
+  font-size: 0.9rem;
+  color: #e9f5f0;
+}
+
+/* ============================================================================
+   Stage 2: 尚藥局煉藥釜 (Apothecary Cauldron Minigame)
+   ============================================================================ */
+.alchemy-layout {
+  display: grid;
+  grid-template-columns: 270px 1fr;
+  gap: 22px;
+  align-items: start;
+}
+
+.cauldron-card {
+  background: radial-gradient(circle at 50% 35%, rgba(56, 178, 139, 0.22), rgba(13, 27, 24, 0.95));
+  border: 1.5px solid var(--gold-border);
+  border-radius: var(--radius-lg);
+  padding: 20px 16px;
+  text-align: center;
+}
+
+.cauldron-pot {
+  width: 150px;
+  height: 132px;
+  margin: 10px auto 14px;
+  background: radial-gradient(circle at 35% 35%, #434d4b, #19201f 75%);
+  border-radius: 22px 22px 72px 72px;
+  border: 3px solid var(--gold);
+  position: relative;
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.6), inset 0 -10px 20px rgba(56, 178, 139, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.3rem;
+}
+
+.cauldron-liquid {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  right: 12px;
+  height: 22px;
+  border-radius: 50%;
+  background: linear-gradient(90deg, #27a97e, #6cf0c2, #27a97e);
+  box-shadow: 0 0 16px rgba(108, 240, 194, 0.7);
+  animation: pulseGlow 2s infinite alternate;
+}
+
+.cauldron-slots {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.c-slot {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  border: 1.5px dashed var(--gold);
+  background: rgba(0, 0, 0, 0.35);
+  display: grid;
+  place-items: center;
+  font-size: 1.5rem;
+}
+
+.c-slot.filled {
+  border-style: solid;
+  background: rgba(56, 178, 139, 0.25);
+}
+
+.herb-select-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 10px;
+  margin: 14px 0 20px;
+}
+
+.herb-pick-btn {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1.5px solid rgba(229, 185, 92, 0.3);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  color: var(--text-main);
+  cursor: pointer;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: all 0.18s ease;
+}
+
+.herb-pick-btn:hover {
+  border-color: var(--gold);
+  background: rgba(229, 185, 92, 0.12);
+}
+
+.herb-pick-btn.selected {
+  background: rgba(56, 178, 139, 0.28);
+  border-color: var(--success);
+  box-shadow: 0 0 12px rgba(62, 207, 142, 0.3);
+}
+
+.herb-icon-lg {
+  font-size: 1.7rem;
+}
+
+/* 字母牌拼字區 */
+.spell-zone {
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(229, 185, 92, 0.32);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  margin-top: 14px;
+}
+
+.spell-answer-slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.letter-slot {
+  width: 42px;
+  height: 46px;
+  border-radius: 9px;
+  border: 2px solid var(--gold);
+  background: rgba(25, 50, 44, 0.9);
+  color: var(--gold-light);
+  font-size: 1.25rem;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.letter-tiles-pool {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.letter-tile {
+  width: 42px;
+  height: 44px;
+  border-radius: 9px;
+  border: 1.5px solid rgba(56, 178, 139, 0.65);
+  background: rgba(56, 178, 139, 0.2);
+  color: #fff;
+  font-size: 1.18rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.letter-tile:hover:not(:disabled) {
+  background: var(--jade);
+  transform: translateY(-2px);
+}
+
+.letter-tile:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+
+/* ============================================================================
+   百草無盡試煉 & 貓貓錯題本
+   ============================================================================ */
+.filter-bar {
+  background: var(--bg-card);
+  border: 1px solid var(--gold-border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.pill-group {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.filter-pill {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(229, 185, 92, 0.28);
+  color: var(--text-muted);
+  border-radius: 999px;
+  padding: 5px 13px;
+  font-size: 0.83rem;
+  cursor: pointer;
+}
+
+.filter-pill.active {
+  background: var(--plum);
+  color: #fff;
+  border-color: #ff9bb3;
+  font-weight: 700;
+}
+
+.mistake-grid,
+.vocab-grid,
+.herbs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 14px;
+}
+
+.vocab-card,
+.herb-card {
+  background: var(--bg-card);
+  border: 1px solid var(--gold-border);
+  border-radius: var(--radius-md);
+  padding: 15px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.vocab-card .word-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.vocab-card .word-en {
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--gold-light);
+}
+
+.vocab-card .word-pos {
+  font-size: 0.8rem;
+  color: var(--jade);
+  margin-left: 5px;
+}
+
+.vocab-card .word-zh {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.vocab-card .word-ex {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  border-top: 1px dashed rgba(229, 185, 92, 0.2);
+  padding-top: 7px;
+}
+
+/* 稀有度標籤 */
+.rarity-badge {
+  font-size: 0.73rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-weight: 700;
+}
+.rarity-common { background: rgba(56, 178, 139, 0.2); color: #7ce8c3; }
+.rarity-rare { background: rgba(91, 180, 229, 0.22); color: #9ad8ff; }
+.rarity-epic { background: rgba(140, 116, 247, 0.26); color: #d3c8ff; }
+.rarity-legendary { background: linear-gradient(135deg, #e5b95c, #c94a6a); color: #fff; }
+
+/* ============================================================================
+   後宮人物錄 & 羈絆番外小劇場
+   ============================================================================ */
+.characters-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  gap: 18px;
+}
+
+.char-card {
+  background: var(--bg-card);
+  border: 1.5px solid var(--gold-border);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+}
+
+.char-header {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+
+.char-portrait {
+  width: 84px;
+  height: 84px;
+  border-radius: 16px;
+  border: 2px solid var(--gold);
+  overflow: hidden;
+  flex-shrink: 0;
+  background: #17302a;
+}
+
+.affinity-bar {
+  height: 8px;
+  background: rgba(0, 0, 0, 0.45);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 6px;
+}
+
+.affinity-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--plum), var(--gold));
+  transition: width 0.4s ease;
+}
+
+.story-unlock-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.story-btn {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(229, 185, 92, 0.32);
+  color: var(--text-main);
+  border-radius: var(--radius-sm);
+  padding: 9px 12px;
+  font-size: 0.86rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.story-btn:hover:not(:disabled) {
+  background: rgba(201, 74, 106, 0.25);
+  border-color: var(--plum);
+}
+
+.story-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* 彈出互動視窗 (贈禮 / 番外小劇場) */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 12, 10, 0.82);
+  backdrop-filter: blur(6px);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.modal-overlay.hidden {
+  display: none;
+}
+
+.modal-box {
+  background: linear-gradient(160deg, #162e28, #1d1a27);
+  border: 2px solid var(--gold);
+  border-radius: var(--radius-lg);
+  max-width: 640px;
+  width: 100%;
+  max-height: 88vh;
+  overflow-y: auto;
+  padding: 24px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+  animation: fadeUp 0.24s ease;
+}
+
+/* 吐司通知 */
+.toast-msg {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: linear-gradient(135deg, #1f4f3f, #132f26);
+  border: 1.5px solid var(--gold);
+  color: #fff9eb;
+  padding: 10px 20px;
+  border-radius: 999px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  z-index: 150;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+  transition: opacity 0.25s ease;
+}
+
+.toast-msg.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulseGlow {
+  from { opacity: 0.75; transform: scaleX(0.97); }
+  to { opacity: 1; transform: scaleX(1.02); }
+}
+
+/* 手機與平板響應式最佳化 */
+@media (max-width: 820px) {
+  .hero-banner {
+    grid-template-columns: 76px 1fr;
+  }
+  .hero-avatar-wrap {
+    width: 76px;
+    height: 76px;
+  }
+  .hero-stats-box {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .alchemy-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 580px) {
+  .vn-dialogue-box {
+    grid-template-columns: 1fr;
+    text-align: left;
+  }
+  .vn-avatar {
+    width: 84px;
+    height: 84px;
+    margin: 0 auto;
+  }
+  .options-list {
+    grid-template-columns: 1fr;
+  }
+  .hero-stats-box {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .case-stage-shell {
+    padding: 15px;
+  }
+}
+
+/* ============================================================================
+   翰林版 B1～B6 段考御前試煉館樣式
+   ============================================================================ */
+.hanlin-book-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.hl-book-btn {
+  background: var(--bg-card);
+  border: 1.5px solid rgba(229, 185, 92, 0.28);
+  border-radius: var(--radius-md);
+  padding: 11px 12px;
+  color: var(--text-muted);
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hl-book-btn:hover {
+  border-color: var(--gold);
+  color: var(--text-main);
+  transform: translateY(-2px);
+}
+
+.hl-book-btn.active {
+  background: linear-gradient(135deg, rgba(201, 74, 106, 0.35), rgba(45, 138, 110, 0.45));
+  border-color: var(--gold);
+  color: #fff;
+  box-shadow: 0 6px 18px rgba(201, 74, 106, 0.28);
+}
+
+.hl-book-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 800;
+  font-size: 0.95rem;
+  color: var(--gold-light);
+}
+
+.hl-stars {
+  font-size: 0.8rem;
+  letter-spacing: 1px;
+}
+
+.hl-hero-card {
+  background: linear-gradient(135deg, rgba(24, 52, 45, 0.95), rgba(44, 24, 38, 0.93));
+  border: 1.5px solid var(--gold-border);
+  border-radius: var(--radius-lg);
+  padding: 20px 22px;
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.grammar-scrolls-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.grammar-scroll-card {
+  background: linear-gradient(180deg, var(--parchment) 0%, var(--parchment-dark) 100%);
+  color: var(--parchment-ink);
+  border: 2px solid #c69c4e;
+  border-radius: 14px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+}
+
+.gs-unit-tag {
+  display: inline-block;
+  background: #6b2437;
+  color: #fff;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 999px;
+  margin-bottom: 6px;
+}
+
+.gs-formula {
+  background: rgba(168, 123, 50, 0.14);
+  border-left: 3.5px solid #8e2943;
+  padding: 8px 11px;
+  border-radius: 6px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #2d1d0e;
+}
+
+.gs-tip {
+  font-size: 0.84rem;
+  color: #4f3a22;
+}
+
+.gs-example {
+  border-top: 1px dashed rgba(110, 77, 27, 0.3);
+  padding-top: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
