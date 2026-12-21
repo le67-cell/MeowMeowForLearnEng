@@ -2,15 +2,17 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="藥師英語錄" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%238e2943' stroke='%23e5b95c' stroke-width='4'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='34' fill='%23fff6e5'%3E藥%3C/text%3E%3C/svg%3E" />
   <title>藥師少女的英語獨語：後宮百草破案錄</title>
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
-  <!-- 古風尚藥局背景與落花螢光畫布 -->
+  <!-- 古風尚藥局背景與落花煙火特效畫布 -->
   <div class="palace-backdrop"></div>
   <canvas id="petal-canvas"></canvas>
 
@@ -21,46 +23,56 @@
         <div class="brand-seal">藥</div>
         <div class="brand-titles">
           <h1 class="serif-title">藥師少女的英語獨語</h1>
-          <p>後宮百草破案錄 ・ 108課綱【翰林版】國中英語冒險</p>
+          <p>後宮百草破案錄 ・ 翰林 B1～B6 同步冒險</p>
         </div>
       </div>
 
       <div class="status-pills">
         <span class="stat-pill"><strong id="hdr-rank">🌿 洗衫處見習侍女</strong></span>
-        <span class="stat-pill">✨ 經驗 <strong id="hdr-exp">0</strong></span>
-        <span class="stat-pill">💰 賞銀 <strong id="hdr-silver">60</strong></span>
-        <button class="icon-btn" id="btn-tts-speed" onclick="toggleTtsSpeed()" title="切換英語朗讀語速">🐢 慢速發音</button>
-        <button class="icon-btn" id="btn-sfx-toggle" onclick="toggleSfx()" title="開關音效">🔔 音效開</button>
+        <span class="stat-pill">✨ <strong id="hdr-exp">0</strong></span>
+        <span class="stat-pill">💰 <strong id="hdr-silver">80</strong></span>
+        <button class="icon-btn" id="btn-tts-speed" onclick="toggleTtsSpeed()" title="切換英語朗讀語速">🐢 慢速</button>
+        <button class="icon-btn" id="btn-sfx-toggle" onclick="toggleSfx()" title="開關音效">🔔 音效</button>
+        <button class="icon-btn" id="btn-bgm-toggle" onclick="toggleBgm()" title="開關古箏背景輕音樂">🎵 古箏關</button>
+        <button class="icon-btn" id="btn-profile-modal" onclick="openProfileModal('achievements')" title="成就、頭像框與存檔備份">
+          ⚙️ 名冊 <span id="ach-claim-badge" class="tab-badge" style="display:none;">0</span>
+        </button>
       </div>
     </div>
   </header>
 
-  <!-- 六大功能導覽列 -->
+  <!-- 六大功能導覽列（手機自動呈 3×2 全可見網格） -->
   <nav class="nav-tabs" aria-label="遊戲主選單">
     <button class="nav-tab active" data-tab="cases" onclick="switchTab('cases')">
-      📜 懸案破案
+      <svg class="ui-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 1-1.73"/><path d="M8 8h6M8 12h6M8 15h4"/></svg>
+      <span>懸案破案</span>
     </button>
     <button class="nav-tab" data-tab="hanlin" onclick="switchTab('hanlin')">
-      📚 翰林段考館
+      <svg class="ui-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H19"/><path d="M9 7h6M9 10.5h4"/></svg>
+      <span>翰林段考館</span>
+    </button>
+    <button class="nav-tab" data-tab="arcade" onclick="switchTab('arcade')">
+      <svg class="ui-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v3M9 5h6"/><rect x="6" y="5" width="12" height="12" rx="5"/><path d="M12 5v12M8.5 17h7M12 17v4"/></svg>
+      <span>趣玩挑戰館</span>
     </button>
     <button class="nav-tab" data-tab="practice" onclick="switchTab('practice')">
-      ⚗️ 百草試煉場
+      <svg class="ui-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9h12l-1 7a4 4 0 0 1-4 3h-2a4 4 0 0 1-4-3z"/><path d="M5 9a7 2.2 0 0 0 14 0"/><path d="M9 5c0-1.2 1-1.8 1-3M14 5c0-1.2 1-1.8 1-3"/></svg>
+      <span>百草試煉場</span>
     </button>
     <button class="nav-tab" data-tab="notebook" onclick="switchTab('notebook')">
-      📓 錯題與單字 <span id="mistake-count-badge" class="tab-badge" style="display:none;">0</span>
-    </button>
-    <button class="nav-tab" data-tab="herbs" onclick="switchTab('herbs')">
-      🌿 百草藥典
+      <svg class="ui-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 4c-5 0-9.5 3.5-11 9l-2 7 7-2c5.5-1.5 9-6 9-11z"/><path d="M9 15l5-5"/></svg>
+      <span>錯題與單字</span> <span id="mistake-count-badge" class="tab-badge" style="display:none;">0</span>
     </button>
     <button class="nav-tab" data-tab="characters" onclick="switchTab('characters')">
-      💝 人物與小劇場
+      <svg class="ui-svg-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/><path d="M12 2v2M12 20v2"/></svg>
+      <span>人物與藥典</span>
     </button>
   </nav>
 
   <!-- 主遊戲舞台 -->
   <main id="main-content" class="main-container"></main>
 
-  <!-- 贈禮與雙語番外小劇場彈窗 -->
+  <!-- 贈禮、小劇場、成就與存檔彈窗 -->
   <div id="modal-overlay" class="modal-overlay hidden" onclick="if(event.target===this)closeModal()">
     <div id="modal-box" class="modal-box"></div>
   </div>
@@ -68,11 +80,18 @@
   <!-- 底部即時提示吐司 -->
   <div id="toast-msg" class="toast-msg hidden"></div>
 
-  <!-- 模組腳本 (支援直接雙擊 index.html 離線開啟，無須額外伺服器) -->
+  <!-- 模組腳本 (純靜態離線相容，依相依順序載入) -->
   <script src="js/sound.js"></script>
+  <script src="js/fx.js"></script>
+  <script src="js/svg_art.js"></script>
   <script src="js/data_vocab.js"></script>
   <script src="js/data_hanlin.js"></script>
   <script src="js/data_cases.js"></script>
+  <script src="js/data_arcade.js"></script>
+  <script src="js/data_mobile.js"></script>
+  <script src="js/mobile_systems.js"></script>
+  <script src="js/boss_battle.js"></script>
+  <script src="js/arcade.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
