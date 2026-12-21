@@ -8,7 +8,11 @@ const APOTHECARY_RANKS = [
   { minExp: 280, title: "御前特命試毒官", titleEn: "Royal Poison Taster", badge: "🧪" },
   { minExp: 480, title: "尚藥局特聘醫佐", titleEn: "Medical Office Assistant", badge: "📜" },
   { minExp: 720, title: "後宮首席女藥師", titleEn: "Chief Palace Apothecary", badge: "⚗️" },
-  { minExp: 1000, title: "傳說百草毒物聖手", titleEn: "Legendary Master of Herbs", badge: "👑" }
+  { minExp: 1050, title: "太醫院名譽醫官", titleEn: "Honorary Court Physician", badge: "🏛️" },
+  { minExp: 1450, title: "百草毒理大師", titleEn: "Master of Toxicology", badge: "🐍" },
+  { minExp: 1950, title: "宮廷神探藥仙", titleEn: "Imperial Detective Sage", badge: "🔮" },
+  { minExp: 2550, title: "皇城無雙毒聖", titleEn: "Peerless Poison Saint", badge: "💎" },
+  { minExp: 3200, title: "傳說牛黃大宗師", titleEn: "Legendary Ox Bezoar Grandmaster", badge: "👑" }
 ];
 
 const HERB_COMPENDIUM = [
@@ -329,7 +333,7 @@ const CHARACTERS = [
     name: "高順",
     nameEn: "Gaoshun",
     role: "壬氏的忠誠隨從・溫厚輔佐官",
-    portrait: "assets/gaoshun.svg",
+    portrait: "assets/gaoshun.jpg",
     fallbackEmoji: "📋",
     themeColor: "#3b7a9e",
     quoteEn: "Read every clue carefully. The truth is hidden in the details.",
@@ -374,6 +378,8 @@ const MYSTERY_CASES = [
   {
     id: "case_1",
     chapter: "第一卷",
+    leadCharId: "gyokuyou",
+    cover: "assets/case_cover_1.jpg",
     title: "尚藥局的香粉之謎",
     titleEn: "The Cursed White Face Powder",
     gradeLabel: "翰林 B1 (國一上)",
@@ -439,10 +445,11 @@ const MYSTERY_CASES = [
       targetIds: ["h_charcoal", "h_licorice", "h_ginger"],
       poolIds: ["h_charcoal", "h_licorice", "h_ginger", "h_datura", "h_snack", "h_cinnamon"],
       hintsEn: [
-        "1. Absorbs poison inside the stomach (Medicinal Charcoal)",
-        "2. Softens harsh herbs & protects the throat (Licorice Root)",
-        "3. A warm root that helps stomach pain (Ginger)"
+        "1. Fine black powder that absorbs poison inside the stomach immediately.",
+        "2. The peacemaker root that softens harsh herbs and protects the throat.",
+        "3. A warm root that helps soothe stomach pain and winter colds."
       ],
+      hintsZh: "貓貓提示：需要「淨毒木炭粉（吸附毒素）＋ 甘草根（調和護喉）＋ 暖胃生薑（溫熱止痛）」！",
       spellWord: "MEDICINE",
       spellHintZh: "請點擊字母牌（或用鍵盤輸入），拼出「藥物；醫學」的英文單字："
     },
@@ -457,6 +464,8 @@ const MYSTERY_CASES = [
   {
     id: "case_2",
     chapter: "第二卷",
+    leadCharId: "jinshi",
+    cover: "assets/case_cover_2.jpg",
     title: "翡翠宮的可可媚藥騷動",
     titleEn: "The Sweet Snack Mystery",
     gradeLabel: "翰林 B2–B4 (國一下～二下)",
@@ -522,10 +531,11 @@ const MYSTERY_CASES = [
       targetIds: ["h_mint", "h_honey", "h_licorice"],
       poolIds: ["h_mint", "h_honey", "h_licorice", "h_datura", "h_bezoar", "h_mugwort"],
       hintsEn: [
-        "1. Fresh green leaves that cool a headache (Mint)",
-        "2. Golden sweet liquid that helps recover from alcohol (Sweet Honey)",
-        "3. Gentle root that calms the stomach and throat (Licorice Root)"
+        "1. Fresh green leaves that cool a headache and wake up a tired mind.",
+        "2. Golden sweet liquid that softens bitter herbs and relieves dizziness.",
+        "3. Gentle peacemaker root that calms the stomach and throat."
       ],
+      hintsZh: "貓貓提示：需要「清涼薄荷（醒腦解頭痛）＋ 百花純蜜（解酒調和）＋ 甘草根（護喉舒胃）」！",
       spellWord: "HEADACHE",
       spellHintZh: "請拼出宿醉最常見的症狀「頭痛」(head + ache)："
     },
@@ -540,6 +550,8 @@ const MYSTERY_CASES = [
   {
     id: "case_3",
     chapter: "第三卷",
+    leadCharId: "maomao",
+    cover: "assets/case_cover_3.jpg",
     title: "冬日園遊會的毒湯懸案",
     titleEn: "Poison at the Winter Garden Banquet",
     gradeLabel: "翰林 B3 (國二上)",
@@ -605,10 +617,11 @@ const MYSTERY_CASES = [
       targetIds: ["h_charcoal", "h_ginger", "h_cinnamon"],
       poolIds: ["h_charcoal", "h_ginger", "h_cinnamon", "h_snack", "h_datura", "h_cordyceps"],
       hintsEn: [
-        "1. Black powder that absorbs remaining toxin (Medicinal Charcoal)",
-        "2. Warm root that drives away winter cold and nausea (Ginger)",
-        "3. Fragrant bark that improves blood flow in icy weather (Cinnamon Bark)"
+        "1. Fine black powder that absorbs remaining toxin inside the stomach.",
+        "2. A warm root that drives away winter cold and stomach pain.",
+        "3. Spicy, fragrant tree bark that improves blood flow in icy weather."
       ],
+      hintsZh: "貓貓提示：需要「淨毒木炭粉（吸毒）＋ 暖胃生薑（驅寒）＋ 南國桂皮（活血暖身）」！",
       spellWord: "POISON",
       spellHintZh: "請拼出讓貓貓雙眼發亮的核心單字「毒藥」："
     },
@@ -623,6 +636,8 @@ const MYSTERY_CASES = [
   {
     id: "case_4",
     chapter: "第四卷",
+    leadCharId: "gaoshun",
+    cover: "assets/case_cover_4.jpg",
     title: "東宮城牆的午夜夢遊幽靈",
     titleEn: "The Midnight Ghost on the Palace Wall",
     gradeLabel: "翰林 B3–B5 (國二～三上)",
@@ -688,10 +703,11 @@ const MYSTERY_CASES = [
       targetIds: ["h_mugwort", "h_honey", "h_licorice"],
       poolIds: ["h_mugwort", "h_honey", "h_licorice", "h_charcoal", "h_datura", "h_ginger"],
       hintsEn: [
-        "1. Fragrant herb burned as calming incense (Mugwort)",
-        "2. Sweet golden liquid that relaxes a nervous mind (Sweet Honey)",
-        "3. Gentle peacemaker root for peaceful rest (Licorice Root)"
+        "1. Fragrant herb burned as calming incense to keep insects away.",
+        "2. Golden sweet liquid that relaxes a tired mind before sleep.",
+        "3. Gentle peacemaker root that softens harsh herbs for peaceful rest."
       ],
+      hintsZh: "貓貓提示：需要「驅邪艾草（安神薰香）＋ 百花純蜜（放鬆助眠）＋ 甘草根（溫和安神）」！",
       spellWord: "SECRET",
       spellHintZh: "貓貓替芙蓉妃保守了這段浪漫的「秘密」，請拼出英文單字："
     },
@@ -705,6 +721,8 @@ const MYSTERY_CASES = [
   {
     id: "case_5",
     chapter: "第五卷",
+    leadCharId: "xiaolan",
+    cover: "assets/case_cover_5.jpg",
     title: "花街綠青館的秘方救援",
     titleEn: "Secret Treatment at Verdigris House",
     gradeLabel: "翰林 B5 (國三上)",
@@ -765,10 +783,11 @@ const MYSTERY_CASES = [
       targetIds: ["h_ginseng", "h_licorice", "h_honey"],
       poolIds: ["h_ginseng", "h_licorice", "h_honey", "h_charcoal", "h_datura", "h_snack"],
       hintsEn: [
-        "1. Valuable root that helps weak patients regain strength (Royal Ginseng)",
-        "2. Peacemaker root that protects the lungs and throat (Licorice Root)",
-        "3. Natural golden sweetener for easy drinking (Sweet Honey)"
+        "1. A valuable root that helps weak patients recover their lost strength.",
+        "2. The peacemaker root that protects the lungs and throat.",
+        "3. Natural golden sweet liquid used to make bitter medicine easier to drink."
       ],
+      hintsZh: "貓貓提示：需要「長白山人參（大補元氣）＋ 甘草根（護肺潤喉）＋ 百花純蜜（調和苦味）」！",
       spellWord: "RECOVER",
       spellHintZh: "經過妥善治療，姑娘們終於順利「康復；恢復健康」，請拼出這個國三核心動詞："
     },
@@ -782,6 +801,8 @@ const MYSTERY_CASES = [
   {
     id: "case_6",
     chapter: "最終卷",
+    leadCharId: "jinshi",
+    cover: "assets/case_cover_6.jpg",
     title: "祭祀大典的墜柱陰謀與傳說牛黃",
     titleEn: "The Grand Ritual Conspiracy & Ox Bezoar",
     gradeLabel: "翰林 B5–B6 (國三會考壓軸)",
@@ -847,10 +868,11 @@ const MYSTERY_CASES = [
       targetIds: ["h_bezoar", "h_datura", "h_ginseng"],
       poolIds: ["h_bezoar", "h_datura", "h_ginseng", "h_snack", "h_cinnamon", "h_mint"],
       hintsEn: [
-        "1. The rarest legendary treasure in the empire (Legendary Ox Bezoar)",
-        "2. Powerful flower used to stop pain during surgery (Datura Flower)",
-        "3. Royal root that restores lost blood and energy (Royal Ginseng)"
+        "1. The rarest legendary treasure in the empire, more valuable than gold!",
+        "2. A powerful flower used as sleeping medicine to stop pain during surgery.",
+        "3. A royal valuable root that helps injured patients recover their strength."
       ],
+      hintsZh: "貓貓提示：需要「傳說至寶・牛黃（解毒鎮心）＋ 曼陀羅華（麻沸止痛）＋ 長白山人參（補氣復原）」！",
       spellWord: "VALUABLE",
       spellHintZh: "對貓貓而言，牛黃與醫學知識比黃金還要「珍貴的；有價值的」，請拼出這個會考核心形容詞："
     },
