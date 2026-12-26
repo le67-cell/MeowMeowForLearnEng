@@ -9,7 +9,39 @@ const SoundSystem = (() => {
   let bgmTimer = null;
   let bgmStep = 0;
   let ttsRate = 0.86;
-  let preferredVoice = null;
+  let preferredFemaleVoice = null;
+  let preferredMaleVoice = null;
+  let activeUtterance = null;
+  let pendingSpeakTimer = null;
+  let speakSeq = 0;
+  let activeTriggerEl = null;
+  let lastSpeakStatus = "待命";
+  let lastSpeakError = "";
+  let audioUnlocked = false;
+  let warnedUnsupported = false;
+
+  const NOVELTY_VOICE_RE = /Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley|Kathy|Princess|Ralph|Junior/i;
+
+  const CHAR_VOICE_PROFILES = {
+    maomao:   { gender: "female", pitch: 1.06, rateMul: 1.00 },
+    gyokuyou: { gender: "female", pitch: 1.02, rateMul: 0.96 },
+    xiaolan:  { gender: "female", pitch: 1.16, rateMul: 1.04 },
+    jinshi:   { gender: "male",   pitch: 0.92, rateMul: 0.97 },
+    gaoshun:  { gender: "male",   pitch: 0.82, rateMul: 0.92 }
+  };
+
+  function normLang(lang) {
+    return String(lang || "").replace(/_/g, "-").toLowerCase();
+  }
+
+  function detectInAppBrowser() {
+    const ua = navigator.userAgent || "";
+    if (/\bLine\//i.test(ua)) return "LINE 內建瀏覽器";
+    if (/FBAN|FBAV/i.test(ua)) return "Facebook 內建瀏覽器";
+    if (/Instagram/i.test(ua)) return "Instagram 內建瀏覽器";
+    if (/MicroMessenger/i.test(ua)) return "WeChat 內建瀏覽器";
+    return "";
+  }
 
   function initAudio() {
     if (!audioCtx) {
@@ -21,28 +53,67 @@ const SoundSystem = (() => {
     }
   }
 
+  // 首次使用者觸控／點擊時預先喚醒行動端音訊與語音清單
+  function unlockAudioOnFirstGesture() {
+    if (audioUnlocked) return;
+    audioUnlocked = true;
+    initAudio();
+    loadVoices();
+  }
+  if (typeof document !== "undefined") {
+    document.addEventListener("pointerdown", unlockAudioOnFirstGesture, { once: true, passive: true });
+    document.addEventListener("touchstart", unlockAudioOnFirstGesture, { once: true, passive: true });
+  }
+
   function loadVoices() {
-    if (!("speechSynthesis" in window)) return;
-    const voices = window.speechSynthesis.getVoices();
-    if (!voices || !voices.length) return;
-    const priorities = [
-      v => v.lang === "en-US" && /Samantha|Ava|Allison|Google US English|Microsoft Jenny|Microsoft Aria/i.test(v.name),
-      v => v.lang === "en-GB" && /Daniel|Serena|Kate|Google UK/i.test(v.name),
-      v => /^en[-_](US|GB)/i.test(v.lang) && !/Compact/i.test(v.name),
-      v => /^en/i.test(v.lang)
-    ];
-    for (const matcher of priorities) {
-      const found = voices.find(matcher);
-      if (found) {
-        preferredVoice = found;
-        break;
-      }
+    if (!("speechSynthesis" in window)) return [];
+    let voices = [];
+    try {
+      voices = window.speechSynthesis.getVoices() || [];
+    } catch (_) {
+      return [];
     }
+    if (!voices.length) return [];
+
+    const enVoices = voices.filter(v => /^en\b/i.test(normLang(v.lang)) && !NOVELTY_VOICE_RE.test(v.name || ""));
+    if (!enVoices.length) return voices;
+
+    // 優先本機離線語音 (localService === true)，避免行動端遠端雲端語音靜默失敗
+    const localEn = enVoices.filter(v => v.localService !== false);
+    const pool = localEn.length ? localEn : enVoices;
+
+    const femaleMatchers = [
+      v => normLang(v.lang) === "en-us" && /Samantha|Ava|Allison|Nicky|Zoe|Susan|Vicki|Google US English|Microsoft (Jenny|Aria|Zira)/i.test(v.name),
+      v => /^en-(us|gb|au|ca)/i.test(normLang(v.lang)) && /Samantha|Karen|Moira|Tessa|Serena|Kate|Martha|Female|Google UK English Female/i.test(v.name),
+      v => normLang(v.lang) === "en-us" && !/Compact|Male|Daniel|Alex|Aaron|Arthur|Fred|Martin|Gordon|Rishi/i.test(v.name),
+      v => /^en-(us|gb)/i.test(normLang(v.lang)) && !/Compact/i.test(v.name),
+      v => /^en/i.test(normLang(v.lang))
+    ];
+    for (const m of femaleMatchers) {
+      const hit = pool.find(m) || enVoices.find(m);
+      if (hit) { preferredFemaleVoice = hit; break; }
+    }
+
+    const maleMatchers = [
+      v => /^en-(us|gb|au)/i.test(normLang(v.lang)) && /Daniel|Aaron|Arthur|Alex|Oliver|Gordon|Martin|Fred|Google UK English Male|Microsoft (Guy|Ryan|David|George)/i.test(v.name),
+      v => /^en/i.test(normLang(v.lang)) && /\bMale\b/i.test(v.name)
+    ];
+    for (const m of maleMatchers) {
+      const hit = pool.find(m) || enVoices.find(m);
+      if (hit) { preferredMaleVoice = hit; break; }
+    }
+    return voices;
   }
 
   if ("speechSynthesis" in window) {
     loadVoices();
-    window.speechSynthesis.onvoiceschanged = loadVoices;
+    try {
+      if (typeof window.speechSynthesis.addEventListener === "function") {
+        window.speechSynthesis.addEventListener("voiceschanged", loadVoices);
+      } else {
+        window.speechSynthesis.onvoiceschanged = loadVoices;
+      }
+    } catch (_) {}
   }
 
   // 清除英文中夾雜的中文括號註記與特殊字元
@@ -87,30 +158,197 @@ const SoundSystem = (() => {
     return sanitizeEnglishForTts(promptEn.replace(/_{2,}/g, rawAns));
   }
 
-  function speak(text, customRate = null) {
-    if (!("speechSynthesis" in window) || !text) return;
+  function clearTriggerHighlight() {
+    if (activeTriggerEl) {
+      activeTriggerEl.classList.remove("tts-speaking");
+      activeTriggerEl = null;
+    }
+  }
+
+  function notifyAudioIssue(msg) {
+    lastSpeakError = msg;
+    if (typeof showToast === "function") {
+      showToast(msg);
+    }
+  }
+
+  // 跨平台強化語音朗讀：相容 iPhone Safari / Android Chrome / 桌機，含男女角色音色與失敗自動回退
+  function speak(text, optsOrRate = null) {
+    const opts = (optsOrRate && typeof optsOrRate === "object")
+      ? optsOrRate
+      : { rate: typeof optsOrRate === "number" ? optsOrRate : null };
+
+    if (!text) return;
     const cleanText = sanitizeEnglishForTts(text);
     if (!cleanText) return;
-    try {
-      // iOS Safari 避免在未朗讀時頻繁呼叫 cancel() 造成佇列卡死
-      if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
-        window.speechSynthesis.cancel();
-      }
+
+    const inApp = detectInAppBrowser();
+    if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
+      lastSpeakStatus = "瀏覽器不支援語音合成";
+      notifyAudioIssue(inApp
+        ? `⚠️ ${inApp}不支援系統語音，請點右上角改用 Safari 或 Chrome 開啟！`
+        : "⚠️ 此瀏覽器不支援英語語音合成（SpeechSynthesis）。");
+      return;
+    }
+
+    // 懶加載：若初載時手機還沒回傳語音清單，每次發音前再抓一次
+    if (!preferredFemaleVoice && !preferredMaleVoice) {
+      loadVoices();
+    }
+
+    const synth = window.speechSynthesis;
+    const seq = ++speakSeq;
+    clearTimeout(pendingSpeakTimer);
+    clearTriggerHighlight();
+
+    if (opts.triggerEl && opts.triggerEl.classList) {
+      activeTriggerEl = opts.triggerEl;
+      activeTriggerEl.classList.add("tts-speaking");
+    }
+
+    const profile = (opts.charId && CHAR_VOICE_PROFILES[opts.charId]) || null;
+    const baseRate = typeof opts.rate === "number" ? opts.rate : ttsRate;
+    const finalRate = Math.min(1.4, Math.max(0.55, baseRate * (profile ? profile.rateMul : 1.0)));
+    const finalPitch = Math.min(1.35, Math.max(0.75, profile ? profile.pitch : 1.02));
+    const chosenVoice = profile && profile.gender === "male"
+      ? (preferredMaleVoice || preferredFemaleVoice)
+      : preferredFemaleVoice;
+
+    function dispatchUtterance(useVoiceObj, allowRetry) {
+      if (seq !== speakSeq) return;
+      try {
+        if (synth.paused) synth.resume();
+      } catch (_) {}
+
       const utter = new SpeechSynthesisUtterance(cleanText);
-      utter.lang = "en-US";
-      if (preferredVoice) utter.voice = preferredVoice;
-      utter.rate = customRate || ttsRate;
-      utter.pitch = 1.02;
-      window.speechSynthesis.speak(utter);
-    } catch (_) {}
+      activeUtterance = utter; // 防止 Chrome GC 提早回收中斷語音
+      utter.volume = 1.0;
+      utter.rate = finalRate;
+      utter.pitch = finalPitch;
+
+      if (useVoiceObj) {
+        utter.voice = useVoiceObj;
+        // 語系必須與選定語音一致，避免跨 en-US / en-GB 造成 Safari 或 Android 拒播
+        utter.lang = normLang(useVoiceObj.lang).startsWith("en") ? useVoiceObj.lang.replace("_", "-") : "en-US";
+      } else {
+        utter.lang = "en-US";
+      }
+
+      let started = false;
+      utter.onstart = () => {
+        if (seq !== speakSeq) return;
+        started = true;
+        lastSpeakStatus = `播放中 (${useVoiceObj ? useVoiceObj.name : "系統預設 en-US"})`;
+        lastSpeakError = "";
+      };
+
+      utter.onend = () => {
+        if (seq !== speakSeq) return;
+        activeUtterance = null;
+        lastSpeakStatus = "上次播放正常";
+        clearTriggerHighlight();
+      };
+
+      utter.onerror = (ev) => {
+        if (seq !== speakSeq) return;
+        const errCode = (ev && ev.error) || "unknown";
+        if (errCode === "canceled" || errCode === "interrupted") return;
+        // 若指定特定 voice 在 iOS / Android 失敗，自動回退為不指定 voice 的原生 en-US 再播一次
+        if (allowRetry && useVoiceObj && errCode !== "not-allowed") {
+          lastSpeakStatus = `語音 ${useVoiceObj.name} 失敗(${errCode})，改用系統預設重試`;
+          try { synth.cancel(); } catch (_) {}
+          pendingSpeakTimer = setTimeout(() => dispatchUtterance(null, false), 60);
+          return;
+        }
+        activeUtterance = null;
+        clearTriggerHighlight();
+        lastSpeakStatus = `播放失敗 (${errCode})`;
+        if (!warnedUnsupported || opts.forceAlert) {
+          warnedUnsupported = true;
+          notifyAudioIssue(inApp
+            ? `⚠️ ${inApp}常會封鎖系統語音，請改用 Safari / Chrome 開啟！`
+            : "⚠️ 手機無法發聲：請確認未開靜音鍵、提高媒體音量，或至「⚙️名冊 → 🔊語音診斷」檢查。");
+        }
+      };
+
+      try {
+        synth.speak(utter);
+      } catch (err) {
+        if (allowRetry && useVoiceObj) {
+          pendingSpeakTimer = setTimeout(() => dispatchUtterance(null, false), 60);
+          return;
+        }
+        clearTriggerHighlight();
+        lastSpeakStatus = "呼叫失敗";
+        return;
+      }
+
+      // iPhone Safari 保護：若指定了特定語音但 500ms 內未啟動且未在播，自動回退系統預設 en-US
+      if (allowRetry && useVoiceObj) {
+        setTimeout(() => {
+          if (seq !== speakSeq || started) return;
+          if (!synth.speaking && !synth.pending) {
+            dispatchUtterance(null, false);
+          }
+        }, 520);
+      }
+
+      // 若為內建 WebView 且 900ms 後仍完全無反應，主動提醒改用外部瀏覽器
+      if (inApp && !warnedUnsupported) {
+        setTimeout(() => {
+          if (seq === speakSeq && !started && !synth.speaking) {
+            warnedUnsupported = true;
+            notifyAudioIssue(`⚠️ 偵測到「${inApp}」，系統語音可能被封鎖；請點右上角「以 Safari / Chrome 開啟」！`);
+          }
+        }, 900);
+      }
+    }
+
+    try {
+      const wasBusy = synth.speaking || synth.pending;
+      if (wasBusy) {
+        synth.cancel();
+        // 避免 Chrome / Android / Safari 同幀 cancel()+speak() 吞音
+        pendingSpeakTimer = setTimeout(() => dispatchUtterance(chosenVoice, true), 65);
+      } else {
+        // 首次／閒置狀態必須同步呼叫 speak()，完整保留 iOS Safari 的使用者手勢授權
+        dispatchUtterance(chosenVoice, true);
+      }
+    } catch (_) {
+      clearTriggerHighlight();
+    }
   }
 
   function stopSpeak() {
+    speakSeq++;
+    clearTimeout(pendingSpeakTimer);
+    clearTriggerHighlight();
+    activeUtterance = null;
     if ("speechSynthesis" in window) {
       try {
-        window.speechSynthesis.cancel();
+        if (window.speechSynthesis.speaking || window.speechSynthesis.pending) {
+          window.speechSynthesis.cancel();
+        }
       } catch (_) {}
     }
+  }
+
+  function getDiagnostics() {
+    const supported = ("speechSynthesis" in window) && typeof SpeechSynthesisUtterance !== "undefined";
+    const voices = supported ? loadVoices() : [];
+    const enVoices = voices.filter(v => /^en\b/i.test(normLang(v.lang)) && !NOVELTY_VOICE_RE.test(v.name || ""));
+    const inAppName = detectInAppBrowser();
+    return {
+      supported,
+      inAppName,
+      totalVoices: voices.length,
+      enVoicesCount: enVoices.length,
+      femaleVoiceName: preferredFemaleVoice ? `${preferredFemaleVoice.name} (${preferredFemaleVoice.lang})` : "系統預設 en-US",
+      maleVoiceName: preferredMaleVoice ? `${preferredMaleVoice.name} (${preferredMaleVoice.lang})` : "系統預設 en-US（降音調模擬）",
+      audioCtxState: audioCtx ? audioCtx.state : "尚未喚醒",
+      lastStatus: lastSpeakStatus,
+      lastError: lastSpeakError
+    };
   }
 
   // 五聲音階音符合成器
@@ -293,6 +531,7 @@ const SoundSystem = (() => {
   return {
     speak,
     stopSpeak,
+    getDiagnostics,
     buildSpokenAnswer,
     sanitizeEnglishForTts,
     playClick,

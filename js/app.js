@@ -375,9 +375,11 @@ function showToast(message) {
 document.addEventListener("click", e => {
   const ttsEl = e.target.closest("[data-tts]");
   if (ttsEl) {
+    e.stopPropagation();
     const text = ttsEl.getAttribute("data-tts");
     const toastNote = ttsEl.getAttribute("data-toast");
-    SoundSystem.speak(text);
+    const charId = ttsEl.getAttribute("data-tts-char") || "";
+    SoundSystem.speak(text, { charId, triggerEl: ttsEl });
     if (toastNote) {
       showToast(`🔊 ${text} — ${toastNote}`);
     }
@@ -2507,7 +2509,7 @@ function buildCharactersSectionHtml() {
           <div style="flex:1;min-width:0;">
             <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
               <h4 class="serif-title" style="font-size:1.12rem;color:var(--gold-light);line-height:1.3;min-width:0;">${escapeHtml(c.name)} <span class="en-text" style="font-size:0.8rem;color:var(--text-muted);display:inline-block;">${escapeHtml(c.nameEn)}</span></h4>
-              <button class="tts-btn btn-nowrap" data-tts="${escapeHtml(c.quoteEn)}">🔊 台詞</button>
+              <button class="tts-btn btn-nowrap" data-tts="${escapeHtml(c.quoteEn)}" data-tts-char="${c.id}">🔊 台詞</button>
             </div>
             <div style="font-size:0.8rem;color:var(--jade);margin-bottom:6px;">${escapeHtml(c.role)}</div>
             <div style="display:flex;justify-content:space-between;font-size:0.78rem;">
@@ -2600,11 +2602,11 @@ function giveGiftToChar(charId, herbId) {
   state.affinity[charId] = Math.min(100, prev + gain);
   SoundSystem.playBrew();
   FX.burst(null, null, isFav ? 26 : 16);
-  SoundSystem.speak(h.nameEn);
   saveState();
 
   showToast(`${isFav ? "❤️ 雙倍驚喜！" : "✨"} 送出 ${h.nameZh}，${c.name}好感度提升至 ${state.affinity[charId]}/100！`);
-  closeModal();
+  closeModal(true);
+  SoundSystem.speak(h.nameEn, { charId });
   renderMainView();
 }
 
@@ -2622,7 +2624,7 @@ function openStoryModal(charId, storyIdx) {
       <div style="background:rgba(255,255,255,0.05);border:1px solid rgba(229,185,92,0.25);border-radius:12px;padding:12px 14px;margin-bottom:10px;">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;">
           <span class="vn-speaker-name" style="background:${spChar.themeColor};font-size:0.8rem;">${escapeHtml(l.speaker)}</span>
-          <button class="tts-btn" data-tts="${escapeHtml(l.en)}">🔊 朗讀台詞</button>
+          <button class="tts-btn" data-tts="${escapeHtml(l.en)}" data-tts-char="${spChar.id}">🔊 朗讀台詞</button>
         </div>
         <div class="en-text" style="font-weight:700;color:#fff;font-size:1rem;margin-bottom:3px;">${escapeHtml(l.en)}</div>
         <div style="font-size:0.86rem;color:var(--text-muted);">${escapeHtml(l.zh)}</div>
@@ -2736,6 +2738,9 @@ function renderProfileModal() {
       <button class="filter-pill ${profileModalTab === "save" ? "active" : ""}" onclick="profileModalTab='save';resetArmed=false;renderProfileModal();">
         💾 存檔備份
       </button>
+      <button class="filter-pill ${profileModalTab === "audio" ? "active" : ""}" onclick="profileModalTab='audio';renderProfileModal();">
+        🔊 語音診斷
+      </button>
     </div>
   `;
 
@@ -2815,6 +2820,34 @@ function renderProfileModal() {
       <div class="frames-grid" style="margin-bottom:16px;">${partnerHtml}</div>
       <h4 class="serif-title" style="color:var(--gold-light);margin-bottom:8px;">🎨 宮廷季節場景主題（目前賞銀：${state.silver}）</h4>
       <div class="frames-grid">${themesHtml}</div>
+    `;
+  } else if (profileModalTab === "audio") {
+    const diag = SoundSystem.getDiagnostics();
+    body = `
+      <div style="display:grid;gap:14px;">
+        <div style="background:rgba(255,255,255,0.05);padding:14px;border-radius:12px;border:1px solid var(--gold-border);">
+          <h4 class="serif-title" style="color:var(--gold-light);margin-bottom:8px;">🔊 即時語音與音效測試（點一下確認手機有聲音）</h4>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+            <button class="btn-primary" onclick="testCharacterAudio('maomao')">🔊 測試貓貓女聲</button>
+            <button class="btn-gold" onclick="testCharacterAudio('jinshi')">🔊 測試壬氏男聲</button>
+            <button class="btn-secondary" onclick="SoundSystem.playFanfare();showToast('🔔 已播放古箏音效測試！');">🔔 測試古箏音效</button>
+          </div>
+          <div style="font-size:0.8rem;color:var(--text-muted);line-height:1.65;">
+            <div>・ 瀏覽器語音介面：<strong>${diag.supported ? "✅ 支援 SpeechSynthesis" : "❌ 不支援"}</strong> ${diag.inAppName ? `<span style="color:#ff9bb3;">（⚠️ 偵測到 ${escapeHtml(diag.inAppName)}）</span>` : ""}</div>
+            <div>・ 偵測到英文語音數：<strong>${diag.enVoicesCount}</strong> 組（總語音 ${diag.totalVoices} 組）</div>
+            <div>・ 女聲角色選用（貓貓／玉葉妃／小蘭）：<code>${escapeHtml(diag.femaleVoiceName)}</code></div>
+            <div>・ 男聲角色選用（壬氏／高順）：<code>${escapeHtml(diag.maleVoiceName)}</code></div>
+            <div>・ 語音引擎狀態：<strong>${escapeHtml(diag.lastStatus)}</strong></div>
+            ${diag.lastError ? `<div style="color:#ff9bb3;">・ 最近錯誤：${escapeHtml(diag.lastError)}</div>` : ""}
+          </div>
+        </div>
+        <div style="background:rgba(255,255,255,0.04);padding:14px;border-radius:12px;border:1px solid rgba(229,185,92,0.22);font-size:0.82rem;color:var(--text-muted);line-height:1.65;">
+          <h4 style="color:var(--gold-light);margin-bottom:6px;">📱 手機聽不到語音的 3 個常見原因</h4>
+          <p>1. <strong>iPhone / iPad Safari</strong>：請關閉機身側邊靜音開關並調高媒體音量；若英文發音為 0 組，請至「設定 → 輔助使用 → 朗讀內容 → 聲音 → 英文」下載任一英文語音。</p>
+          <p style="margin-top:4px;">2. <strong>Android Chrome</strong>：請至手機「設定 → 系統／協助工具 → 文字轉語音輸出」，確認已選用「Google 語音服務」並安裝英文語音資料。</p>
+          <p style="margin-top:4px;">3. <strong>LINE / IG / FB 內建瀏覽器</strong>：這類 App 內建視窗會封鎖網頁語音，請點右上角「⋯」選擇<strong>「以預設瀏覽器（Safari／Chrome）開啟」</strong>。</p>
+        </div>
+      </div>
     `;
   } else {
     const encoded = exportSaveCode();
@@ -2978,8 +3011,20 @@ function executeConfirmModal() {
   if (typeof fn === "function") fn();
 }
 
-function closeModal() {
-  SoundSystem.stopSpeak();
+function testCharacterAudio(charId) {
+  const sample = charId === "jinshi"
+    ? "Good day! Beat the midterm boss and I will reward you with rare herbs!"
+    : "Poison and medicine are two sides of the same coin!";
+  SoundSystem.speak(sample, { charId, forceAlert: true });
+  setTimeout(() => {
+    if (profileModalTab === "audio" && !document.getElementById("modal-overlay").classList.contains("hidden")) {
+      renderProfileModal();
+    }
+  }, 320);
+}
+
+function closeModal(keepSpeech = false) {
+  if (!keepSpeech) SoundSystem.stopSpeak();
   document.getElementById("modal-overlay").classList.add("hidden");
 }
 
